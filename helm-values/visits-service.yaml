@@ -4,30 +4,23 @@
 nameOverride: visits-service
 fullnameOverride: visits-service
 component: service
-
 image:
   name: visits-service
   repository: 037547369073.dkr.ecr.us-east-1.amazonaws.com/petclinic-dev/visits-service
-  tag: "635f8be"
+  tag: "c33ffc9"
   pullPolicy: Always
-
 containerPort: 8082
-
 service:
   type: ClusterIP
   port: 8082
-
 springProfiles: "docker,mysql"
-
 configMap:
   enabled: true
   data:
     CONFIG_SERVER_URL: "http://config-server:8888"
     DISCOVERY_SERVER_URL: "http://discovery-server:8761/eureka"
     SPRING_DATASOURCE_URL: "{{ .Values.datasource.url }}"
-
 env: []
-
 secrets:
   - name: SPRING_DATASOURCE_USERNAME
     secretName: rds-credentials
@@ -35,7 +28,6 @@ secrets:
   - name: SPRING_DATASOURCE_PASSWORD
     secretName: rds-credentials
     key: password
-
 # Visits schema has FK dependency on pets table created by customers-service
 initContainers:
   - name: wait-for-config-server
@@ -56,7 +48,6 @@ initContainers:
       - sh
       - -c
       - until wget -qO- http://customers-service:8081/actuator/health; do sleep 5; done
-
 resources:
   requests:
     cpu: 100m
@@ -64,7 +55,6 @@ resources:
   limits:
     cpu: 500m
     memory: 512Mi
-
 probes:
   startup:
     enabled: true
