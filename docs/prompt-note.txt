@@ -229,6 +229,146 @@ Then user the k8s-validator agent to validate the Kubernetes Manifests against p
 
 Fix any issues the reviewers find and validate again.
 
+==============================
+Section 9 Helm chart
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-107: Create generic Helm chart for Petclinic services
+ -  PETPLAT-108: Create per-service Helm values files
+ -  PETPLAT-109: Create per-environment Helm values files
+ -  PETPLAT-110: Test Helm template rendering and validate output
+ -  PETPLAT-111: Document Helm chart usage and conventions
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - Helm Chart Section ( chart structure, values hierarchy, per-service values, deploy command )
+
+Read the existing k8s/base/ and k8s/overlays/ - use them as the source of truth for ports, env vars, probes, resources, init containers,
+security context, replica counts, HPA targets, and PDB settings. The renderd Helm output must produce equivalent Kubernetes resources.
+
+Build the generic Helm chart at helm/petclinic-service/ with templates for Deployment, Service, ConfigMap, ServiceAccount, HPA (conditional),
+and PDB (conditional).
+
+HPA and PDB templates must only render when enabled in values - not every service gets them.
+
+Prod replica counts, HPA targets, and PDB settings are per-service - match the existing overlays exactly, do not use blanker defaults.
+
+Secret reference in per-service values must use the exact secret names and keys from the existing k8s/base/
+manifests.
+
+Create per-service values files at helm-values/ for all 8 services.
+create dev.yaml and prod.yaml environment overrides.
+After you done. Run Helm lint and helm template for each service with both dev and prod values.
+Then run kubectl apply --dry-run=client on the rendered output
+Create a validation script at scripts/validate-helm.sh
+
+Then user the k8s-validator agent to review the rendered output.
+
+Fix any issues the reviewers find and validate again.
+
+=================================================
+Section 11: CI pipeline prompt 1:
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-52: Configure OIDC federation and GitHub Secrets
+ -  PETPLAT-50: Create update-image-tags workflow
+ -  PETPLAT-87: Implement image tag update mechanism for GitOps
+ -  PETPLAT-54: Implement rollback strategy
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - CI/CD Pipeline section (workflow triggers, OIDC trust policy, image tag mechanism )
+
+Read the existing Helm values files at helm-values/ - the image.tag field in each service file
+is what the update-image-tags workflow will modify.
+
+Create the OIDC federation Terraform resources in terraform/modules/github-oidc - The IAM OIDC provider and the Github
+Action IAM role with ECR push permission
+
+Create the update-image-tags workflow at .github/workflows/update-image-tags.yml
+
+Enforcement rules:
+ - Run `git -C ../spring-petclinic-microservices remote get-url origin` to get the app REPO remote URL. Extract the Github
+username from it. Use that username in the OIDC trust policy subject - do not hardcode a placeholder.
+ - The OIDC trust policy MUST restrict token.actions.githubusercontent.com:sub to the application repo fork and main
+branch - repo:{derived-username}/spring-petclinic-microservices:ref:refs/heads/main. Not the platform repo. Not *. The
+build workflow runs in the app repo context, so the trust poicy must reference the app repo.
+ - The Action Must be sts:AssumeRoleWithWebIdentity - not sts.AssumeRole.
+ - The IAM role Must have ECR-only permissions - ecr:GetAuthorizationToken, ecr:BatchCheckLayerAvailabilty,
+ecr:PutImage, and layer upload actions. No ecr:*, no *,
+ - The update-image-tags workflow MUST be triggered by repository_dispatch event type app-image-built - not
+workflow_run.
+ - The upate-image-tags workflow MUST use yq to update image.tag in helm-values/{service}.yaml for all 8 services
+using the SHA passed in the repository_dispatch payload.
+ - The update-image-tags workflow MUST commit and push the updated helm-values files to the platform repo.
+
+*************CI Prompt 2:
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-49: Create build and push pipeline
+ -  PETPLAT-105: Add CI vulnerability scanning gate
+ -  PETPLAT-53: Create reusable pipeline templates
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - CI/CD Pipeline section (build steps, ARM64 cross-compilation, Trivy thresholds)
+
+The application repo fork is at ../spring-petclinic-microservices/ - it sits next to this repo in the same parent
+folder.
+
+Create the build-push workflow at ../spring-petclinic-microservices/.github/workflows/build-push.yml
+Extract reusable steps into ../spring-petclinic-microservices/.github/workflows/reusable/ if appropriate.
+
+Enforcement rules:
+ - The build-push workflow MUST trigger on push to main - on: push: branches: [main].
+ - spring-petclinic-customers-service/** spring-petclinic-vets-service/** and so on for all 8 services, only service with changes get build
+ - The build job MUST use a matrix strategy driven by build filter output - only matrix entries where the service
+changed set to tru are included.
+ - The build MUST produce linux/arm64 images using Docker Buildx and QEMU - the --platform linux/arm64 flag is required.
+ - The workflow MUST authenticate to  AWS using OIDC - aws-actions/configure-aws-credentials with role-to-assume. No hardcoded access keys.
+ - Trivy MUST scan every image BEFORE push to ECR - the scan gates the push. If CRITICAL vulnerabilities are found, the pipeline must fail.
+ - Image tags MUST use the 7-character commit SHA - github.sha[:7] - not latest, not a version number.
+ - After all changed services are pushed, the workflow MUST fire a repository_dispatch event to the platform repo using the PLATFORM_REPO_TOKEN secret. Event type: app-image-built. Payload must include the SHA and the list of services that were built - not all 8. only the ones that changed.
+ - The PLATFORM_REPO_TOKEN secret is a GitHub PAT with write access to the platform repo - students create this manually before running the pipeline
+
+===============================================
+Section 12 GitOps and ArgoCD prompt:
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-112: Install ArgoCD on EKS cluster
+ -  PETPLAT-113: Create ArgoCD Application CRDs for dev environment
+ -  PETPLAT-114: Create ArgoCD Application CRDs for prod environment
+ -  PETPLAT-115: Configure ArgoCD RBAC and access
+ -  PETPLAT-116: Test GitOps loop end-to-end
+ 
+Read the technical spec at docs/technical-spec.md, specifically:
+ - GitOps with ArgoCD Section ( Application CRD structure, sync policies, RBAC )
+
+Read the existing Helm chart at helm/petclinic-service/ and the value files at helm-values/ - use them to determind the correct path and valueFiles
+for each Application CRD.
+
+Run `git remote get-url origin` to get the platform repo remote URL. Use that URL as the repoURL in all Application CRDs. Do not hardcode a URL or use a placeholder.
+
+For the ArgoCD installation manifest, download the latest stable install.yaml using:
+   curl -sL https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml -o k8s/argocd/install/install.yaml
+Save it exactly as downloaded. Do NOT modify or regenerate its contents - the file contains namespace: argocd on every resource and must be preserved exactly as-is. Do not add comments, do not rewrite the file.
+
+Create the ArgoCD installation manifests at k8s/argocd/install:
+ - namespace.yaml - creates the argocd namespace
+ - install.yaml - full ArgoCD installation at pinned version ( downloaded above )
+
+Create dev Application CRDs at k8s/argocd/application/dev/ - one per service ( config-server, discovery-server, api-gateway, customers-service,
+visits-service, vets-service, genai-service, admin-server). Each Aplication must follow "Application CRD Template" section in technical spec at docs/technical-spec.md.
+
+Create prod Application CRDs at k8s/argocd/applications/prod - same 8 services, same structure but:
+  - NO syncPolicy.automated block at all - prod is manual sync only
+
+Create the RBAC ConfigMap at k8s/argocd/argocd-rbac-cm.yaml - admin role (full access to all apps and settings) and developer role ( view all apps,
+sync dev environment only. no prod sync )
+
+After you done.  run kubectl apply --dry-run=client on all generated manifests to validate YAML structure.
+
+
+
+
+
+
 
 
 
@@ -255,7 +395,10 @@ Destroy cost part:
 # destroy EKS only:
  terraform destroy -target=module.eks
 #desctroy RDS
-terraform destroy -target=module.eks
+terraform destroy -target=module.rds
+
+terraform destroy -target=module.eks -target=module.rds
+( 31 to destroy )
 
 # destroy  alb ingress:
  kubectl delete -k k8s/base/ingress/ -n petclinic-dev
@@ -278,13 +421,18 @@ hosted zone: Z35SXDOTRQ7X7K
 
 =================================
 Rebuild cost resource:
+cd ./terraform/environment/dev
 terraform apply -target=module.eks -target=module.rds
 
+# update k8s client access
+aws eks update-kubeconfig --name petclinic-dev --region us-east-1 
+
 ( course 46.     12:40
+cd ./scripts
 ./install-lb-controller.sh dev
 # get alb_sg_id
 terraform -chdir=terraform/environments/dev output alb_sg_id
-
+sg-0e6085aa37bc7fc38
 # get certificate_arn
 $ terraform -chdir=terraform/environments/dev output certificate_arn
 "arn:aws:acm:us-east-1:037547369073:certificate/e8450c42-a6cf-41b4-932a-2917671021e2"
@@ -293,34 +441,146 @@ $ terraform -chdir=terraform/environments/dev output certificate_arn
     alb_sg_id   certificate_arn  which get from above update. ( if not desctory before, the values are same )
 
  kubectl create namespace petclinic-dev
- kubectl apply -k k8s/base/ingress/ -n petclinic-dev
+ /* kubectl apply -k k8s/base/ingress/ -n petclinic-dev  #this command missing override, try below command  
+ kubectl apply -k ./k8s/overlays/dev -l "app.kubernetes.io/name in ( aws-load-balancer-controller, api-gateway )"
+  # some issue, replaced by below file */
+
+ kubectl apply -f ./tmp/ingress.yaml   
+
+ 
+
 # wait until alb active
-# Get ALB DNS name
+# Get ALB DNS name  *******************************
 $ kubectl  get ingress api-gateway-ingress  -n petclinic-dev -o jsonpath={.status.loadBalancer.ingress[0].hostname}
 k8s-petclini-apigatew-687e5c23e0-1962952570.us-east-1.elb.amazonaws.com
-# Get ALB "Host Zone" value from console
+# Get ALB "Host Zone" value from console ( no change )
 Z35SXDOTRQ7X7K
 # update above 2 value to dev/terraform.tfvars
 
+terraform apply -target=module.dns  ( may need run plan first )
 
+ipconfig /flushdns  ( on local windows cmd )
 =============================
 # secret section:
 #ADD ESO repo
- helm repo add external-secrets https://charts.external-secrets.io
+c
  helm repo update
 
 # install ESO CRD
-.script/install-external-secrets.sh dev
+./scripts/install-external-secrets.sh dev
 
- export ENVIRONMENT=dev
-cd ./k8s/base/external-secrets
- envsubst < ./rds-credentials.yaml | kubectl apply -f -
+
+# Create clusterSecret store (This is extra step manually )
+  kubectl apply -f ./tmp/sec-manager.yaml
+
+# apply externalsecrets
+  
+ kubectl apply -k ./k8s/overlays/dev -l "app.kubernetes.io/name in ( rds-credentials, openai-api-key)"
 
 ### verify
 $ kubectl get pods -n external-secrets
  kubectl get clustersecretstore
 
+ kubectl get externalsecret -n petclinic-dev
+
 # check the value match AWS secret manager
- kubectl get secret rds-credentials -o jsonpath='{.data.username}'| base64 -d
+ kubectl get secret rds-credentials -n petclinic-dev -o jsonpath='{.data.username}'| base64 -d
+
+====================
+application :
+
+change image: tag v1.0.0
+k8s/base/customer-service/configmap.yaml
+  update SPRING_DATASOURCE_URL:  with 'rds_jdbc_url' output 
+# Replace tag and URL in  ./k8s/overlays/dev/kustomization.yaml
+
+/*
+   find k8s/base -name "deplooyment.yaml" -exec sed -i.bak "s#:sha-placehoder#:$IMAGE_TAG#g" {} +
+   find k8s/base -name "configmap.yaml" -exec sed -i.bak "s/REPLACE_WITH_RDS_ENDPOINT/$REPLACE_WITH_rds_endpoint/G" {} +
+*/
+
+ kubectl apply -k ./k8s/overlays/dev -l app.kubernetes.io/name=config-server
+ kubectl apply -k ./k8s/overlays/dev -l app.kubernetes.io/name=discovery-server
+ kubectl apply -k ./k8s/overlays/dev -l app.kubernetes.io/name=vets-service
+  ...
+
+## Test internal
+ kubectl port-forward svc/config-server 8888:8888 -n petclinic-dev &
+ curl http://localhost:8888/actuator/health 
+
+ kubectl port-forward svc/discovery-server 8761:8761 -n petclinic-dev &
+
+ curl http://localhost:8761/actuator/health 
+ 
+ check http://localhost:8761 from browser
+
+=====================================================
+Helm verify:
+
+cd /c/project/AIdevops/petclinic-platform
+helm template customers-service helm/petclinic-service/ -f helm-values/customers-service.yaml -f helm-values/dev.yaml
+
+
+Install:
+helm upgrade --install config-server helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/config-server.yaml  -f helm-values/dev.yaml
+(
+Check rollout status:
+  kubectl rollout status deployment/config-server -n petclinic-dev
+
+Port-forward to test locally:
+  kubectl port-forward svc/config-server 8888:8888 -n petclinic-dev
+
+helm history config-server -n petclinic-dev
+)
+
+helm upgrade --install discovery-server helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/discovery-server.yaml  -f helm-values/dev.yaml
+( verify: kubectl port-forward svc/discovery-server 8761:8761 -n petclinic-dev &
+  http://localhost:8761 )
+
+helm upgrade --install api-gateway helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/api-gateway.yaml  -f helm-values/dev.yaml
+
+helm upgrade --install customers-service helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/customers-service.yaml  -f helm-values/dev.yaml
+
+helm upgrade --install visits-service helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/visits-service.yaml  -f helm-values/dev.yaml
+
+helm upgrade --install vets-service helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/vets-service.yaml  -f helm-values/dev.yaml
+
+
+=======================
+CI 
+
+github action: 2 secrets and 3 varialbes manual add to github  spring-petclinic-microservices repo
+
+GITHUB_ROLE_ARN:   get github_action_role_arn from terraform output
+
+============================
+Install ArgoCD ( note the application need cleanup )
+
+ kubectl apply -f ./k8s/argocd/install/namespace.yaml
+ kubectl apply --server-side -n argocd -f ./k8s/argocd/install/install.yaml
+
+# get argocd admin password
+ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+   
+  oxztzbJKca4znGIM
+# apply RBAC permission
+ kubectl apply -f ./k8s/argocd/argocd-rbac-cm.yaml
+
+kubectl port-forward svc/argocd-server -n argocd 8443:443 &
+
+kubectl apply -f k8s/argocd/applications/dev/config-server.yaml
+
+===============================
+Increase max pod for nodes:
+kubectl set env daemonset aws-node -n kube-system ENABLE_PREFIX_DELEGATION=true
+kubectl set env daemonset aws-node -n kube-system WARM_PREFIX_TARGET=1
+    
+
 
 

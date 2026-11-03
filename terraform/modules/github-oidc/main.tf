@@ -67,11 +67,17 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       values   = ["sts.amazonaws.com"]
     }
 
+   
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [local.subject_claim]
+      values = [
+        "repo:lyydev/spring-petclinic-microservices:ref:refs/heads/main",
+        "repo:lyydev@37168736/spring-petclinic-microservices@1400530258:ref:refs/heads/main",
+
+      ]
     }
+
   }
 }
 
