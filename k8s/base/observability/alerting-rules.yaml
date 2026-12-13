@@ -1,0 +1,93 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: petclinic-alerting-rules
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: prometheus
+    app.kubernetes.io/part-of: petclinic
+    app.kubernetes.io/managed-by: kubectl
+    app.kubernetes.io/component: observability
+spec:
+  groups:
+    - name: petclinic.rules
+      rules:
+        - alert: ServiceDown
+          expr: up == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Petclinic service {{ $labels.job }} is down"
+            description: "Target {{ $labels.instance }} for job {{ $labels.job }} has been down for more than 1 minute."
+
+        - alert: HighErrorRate
+          expr: rate(http_server_requests_seconds_count{status=~"5.."}[5m]) / rate(http_server_requests_seconds_count[5m]) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High HTTP 5xx error rate on {{ $labels.job }}"
+            description: "5xx error ratio on {{ $labels.job }} has exceeded 5% for 5 minutes."
+
+        - alert: HighLatency
+          expr: histogram_quantile(0.95, rate(http_server_requests_seconds_bucket[5m])) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High p95 request latency on {{ $labels.job }}"
+            description: "95th percentile HTTP request latency on {{ $labels.job }} has exceeded 500ms for 5 minutes."
+
+        - alert: PodRestartLoop
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} is in a restart loop"
+            description: "Container {{ $labels.container }} in pod {{ $labels.pod }} restarted more than 3 times in 15 minutes."
+
+        - alert: HighMemoryUsage
+          expr: container_memory_working_set_bytes / container_spec_memory_limit_bytes > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High container memory usage ({{ $labels.pod }})"
+            description: "Container memory working set has exceeded 80% of its memory limit for 5 minutes."
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki-alerting-rules
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/part-of: petclinic
+    app.kubernetes.io/managed-by: kubectl
+    app.kubernetes.io/component: observability
+data:
+  loki-alerts.yaml: |
+    groups:
+      - name: petclinic.loki.rules
+        rules:
+          - alert: LogErrorSpike
+            expr: |
+              rate({namespace=~"petclinic-.*"} |= "ERROR" [5m]) > 0.5
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High error log rate detected in Petclinic services"
+              description: "Error log rate across petclinic namespaces has exceeded 0.5 logs/sec for 5 minutes."
+
+          - alert: JVMOutOfMemory
+            expr: |
+              count_over_time({namespace=~"petclinic-.*"} |= "OutOfMemoryError" [5m]) > 0
+            for: 0m
+            labels:
+              severity: critical
+            annotations:
+              summary: "JVM OutOfMemoryError detected in Petclinic logs"
+              description: "At least one OutOfMemoryError log entry was detected in petclinic namespaces in the last 5 minutes."

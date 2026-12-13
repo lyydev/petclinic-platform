@@ -91,6 +91,16 @@ spec:
                 configMapKeyRef:
                   name: genai-service-config
                   key: DISCOVERY_SERVER_URL
+            - name: MANAGEMENT_ZIPKIN_TRACING_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: genai-service-config
+                  key: MANAGEMENT_ZIPKIN_TRACING_ENDPOINT
+            - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
+              valueFrom:
+                configMapKeyRef:
+                  name: genai-service-config
+                  key: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
             - name: OPENAI_API_KEY
               valueFrom:
                 secretKeyRef:

@@ -101,6 +101,16 @@ spec:
                 configMapKeyRef:
                   name: api-gateway-config
                   key: DISCOVERY_SERVER_URL
+            - name: MANAGEMENT_ZIPKIN_TRACING_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: api-gateway-config
+                  key: MANAGEMENT_ZIPKIN_TRACING_ENDPOINT
+            - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
+              valueFrom:
+                configMapKeyRef:
+                  name: api-gateway-config
+                  key: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
           securityContext:
             allowPrivilegeEscalation: false
             runAsNonRoot: true

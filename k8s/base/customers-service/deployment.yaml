@@ -106,6 +106,16 @@ spec:
                 configMapKeyRef:
                   name: customers-service-config
                   key: SPRING_DATASOURCE_URL
+            - name: MANAGEMENT_ZIPKIN_TRACING_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: customers-service-config
+                  key: MANAGEMENT_ZIPKIN_TRACING_ENDPOINT
+            - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
+              valueFrom:
+                configMapKeyRef:
+                  name: customers-service-config
+                  key: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:

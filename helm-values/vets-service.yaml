@@ -9,7 +9,7 @@ image:
   name: vets-service
   repository: 037547369073.dkr.ecr.us-east-1.amazonaws.com/petclinic-dev/vets-service
   tag: "v1.0.0"
-  pullPolicy: Always
+  pullPolicy: IfNotPresent
 
 containerPort: 8083
 
@@ -25,6 +25,8 @@ configMap:
     CONFIG_SERVER_URL: "http://config-server:8888"
     DISCOVERY_SERVER_URL: "http://discovery-server:8761/eureka"
     SPRING_DATASOURCE_URL: "{{ .Values.datasource.url }}"
+    MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://zipkin.tracing:9411/api/v2/spans"
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
 
 env: []
 
