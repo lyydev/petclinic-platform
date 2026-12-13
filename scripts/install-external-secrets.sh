@@ -170,6 +170,9 @@ fi
 echo "Waiting for External Secrets Operator deployment to be ready..."
 kubectl rollout status deployment/external-secrets -n external-secrets --timeout=180s || true
 
+# Sleep for 30 Seconds
+sleep 30
+
 # 4. Apply ClusterSecretStore
 echo "[4/4] Configuring ClusterSecretStore..."
 STORE_MANIFEST="${ROOT_DIR}/k8s/base/external-secrets/cluster-secret-store.yaml"

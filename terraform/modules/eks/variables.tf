@@ -41,6 +41,19 @@ variable "node_ami_type" {
   type        = string
   description = "AMI type for nodes"
   default     = "AL2023_ARM_64_STANDARD"
+  validation {
+    condition     = contains(["AL2023_ARM_64_STANDARD", "AL2023_x86_64_STANDARD"], var.node_ami_type)
+    error_message = "node_ami_type must be AL2023_ARM_64_STANDARD or AL2023_x86_64_STANDARD."
+  }
+}
+variable "node_max_pods" {
+  type        = number
+  description = "Maximum number of Pods per EKS worker node (uses VPC CNI prefix delegation on t4g.small)"
+  default     = 20
+  validation {
+    condition     = var.node_max_pods >= 11 && var.node_max_pods <= 110
+    error_message = "node_max_pods must be between 11 and 110 for instances with fewer than 30 vCPUs."
+  }
 }
 variable "node_min_size" {
   type        = number

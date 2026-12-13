@@ -70,6 +70,12 @@ variable "node_disk_size" {
   default     = 20
 }
 
+variable "node_max_pods" {
+  description = "Maximum number of Pods per EKS worker node"
+  type        = number
+  default     = 20
+}
+
 variable "domain_name" {
   description = "Domain name for Route 53 hosted zone and ACM certificate"
   type        = string

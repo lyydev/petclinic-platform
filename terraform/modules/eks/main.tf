@@ -1,6 +1,20 @@
 data "aws_region" "current" {}
 data "aws_caller_identity" "current" {}
 
+locals {
+  ssm_ami_type_map = {
+    AL2023_ARM_64_STANDARD = "amazon-linux-2023/arm64/standard"
+    AL2023_x86_64_STANDARD = "amazon-linux-2023/x86_64/standard"
+  }
+}
+
+# Lookup the latest recommended Amazon EKS-optimized Amazon Linux 2023 AMI.
+# Specifying image_id in the launch template prevents EKS Managed Node Groups from
+# overriding kubelet.config.maxPods (which otherwise enforces 11 without prefix delegation or 110 with it).
+data "aws_ssm_parameter" "eks_ami" {
+  name = "/aws/service/eks/optimized-ami/${var.cluster_version}/${local.ssm_ami_type_map[var.node_ami_type]}/recommended/image_id"
+}
+
 # Cluster IAM Role
 data "aws_iam_policy_document" "cluster_assume_role" {
   statement {
@@ -137,6 +151,18 @@ resource "aws_eks_addon" "vpc_cni" {
   cluster_name                = aws_eks_cluster.main.name
   addon_name                  = "vpc-cni"
   resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
+
+  # Enable IPv4 prefix delegation (/28 blocks = 16 IPs per prefix) so Nitro t4g.small
+  # nodes can allocate >11 Pod IPs (default secondary-IP limit on t4g.small is 11).
+  configuration_values = jsonencode({
+    env = {
+      ENABLE_PREFIX_DELEGATION = "true"
+      WARM_PREFIX_TARGET       = "1"
+    }
+  })
+
+  tags = var.tags
 }
 
 # EBS CSI Driver IRSA
@@ -296,8 +322,37 @@ resource "aws_iam_role_policy_attachment" "eso_policy" {
 
 # Launch template for managed node group
 resource "aws_launch_template" "node" {
-  name_prefix            = "${var.project}-${var.environment}-node-lt-"
-  vpc_security_group_ids = [var.node_sg_id]
+  name_prefix = "${var.project}-${var.environment}-node-lt-"
+  image_id    = nonsensitive(data.aws_ssm_parameter.eks_ami.value)
+  vpc_security_group_ids = [
+    var.node_sg_id,
+    aws_eks_cluster.main.vpc_config[0].cluster_security_group_id,
+  ]
+
+  # AL2023 nodeadm configuration setting kubelet maxPods explicitly (e.g. 20).
+  # Normalize CRLF -> LF so Windows git checkouts never corrupt Linux MIME headers.
+  user_data = base64encode(replace(<<-EOT
+    MIME-Version: 1.0
+    Content-Type: multipart/mixed; boundary="//"
+
+    --//
+    Content-Type: application/node.eks.aws
+
+    ---
+    apiVersion: node.eks.aws/v1alpha1
+    kind: NodeConfig
+    spec:
+      cluster:
+        name: ${aws_eks_cluster.main.name}
+        apiServerEndpoint: ${aws_eks_cluster.main.endpoint}
+        certificateAuthority: ${aws_eks_cluster.main.certificate_authority[0].data}
+        cidr: ${aws_eks_cluster.main.kubernetes_network_config[0].service_ipv4_cidr}
+      kubelet:
+        config:
+          maxPods: ${var.node_max_pods}
+    --//--
+  EOT
+  , "\r\n", "\n"))
 
   metadata_options {
     http_endpoint               = "enabled"
@@ -337,7 +392,7 @@ resource "aws_eks_node_group" "main" {
   node_role_arn   = aws_iam_role.node.arn
   subnet_ids      = var.subnet_ids
 
-  ami_type       = var.node_ami_type
+  # Keep t4g.small (ami_type is omitted here because image_id is set on aws_launch_template.node)
   instance_types = var.node_instance_types
 
   scaling_config {
@@ -363,6 +418,7 @@ resource "aws_eks_node_group" "main" {
     aws_iam_role_policy_attachment.node_AmazonEKSWorkerNodePolicy,
     aws_iam_role_policy_attachment.node_AmazonEKS_CNI_Policy,
     aws_iam_role_policy_attachment.node_AmazonEC2ContainerRegistryReadOnly,
+    aws_eks_addon.vpc_cni,
   ]
 
   tags = var.tags

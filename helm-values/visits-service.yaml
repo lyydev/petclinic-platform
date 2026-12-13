@@ -7,11 +7,7 @@ component: service
 image:
   name: visits-service
   repository: 037547369073.dkr.ecr.us-east-1.amazonaws.com/petclinic-dev/visits-service
-<<<<<<< HEAD
-  tag: "v1.0.0"
-=======
   tag: "c33ffc9"
->>>>>>> c67c8afac728586b2b396b23f3c1921c6e4a64ba
   pullPolicy: Always
 containerPort: 8082
 service:

@@ -70,6 +70,12 @@ variable "node_disk_size" {
   default     = 20
 }
 
+variable "node_max_pods" {
+  description = "Maximum number of Pods per EKS worker node"
+  type        = number
+  default     = 20
+}
+
 variable "openai_api_key" {
   description = "OpenAI API key value for GenAI service (never hardcode)"
   type        = string

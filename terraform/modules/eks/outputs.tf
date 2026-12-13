@@ -44,6 +44,11 @@ output "node_role_arn" {
   value       = aws_iam_role.node.arn
 }
 
+output "node_max_pods" {
+  description = "Configured maximum Pods per EKS worker node"
+  value       = var.node_max_pods
+}
+
 output "kubeconfig_update_cmd" {
   description = "Command to update local kubeconfig"
   value       = "aws eks update-kubeconfig --name ${aws_eks_cluster.main.name} --region ${data.aws_region.current.name}"
