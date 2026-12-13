@@ -9,7 +9,7 @@ image:
   name: vets-service
   repository: 037547369073.dkr.ecr.us-east-1.amazonaws.com/petclinic-dev/vets-service
   tag: "v1.0.0"
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
 
 containerPort: 8083
 
