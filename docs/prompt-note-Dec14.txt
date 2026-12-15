@@ -1,0 +1,736 @@
+Antigravity cli:
+1.Fix ipv6 network issue
+sudo su -
+echo "142.250.190.10 daily-cloudcode-pa.googleapis.com" | sudo tee -a /etc/hosts
+
+launch agy with less questions:
+agy --dangerously-skip-permissions
+
+
+Install MCP:
+
+ aws-knowlege-mcp
+agy mcp add aws-knowledge-mcp https://knowledge-mcp.global.api.aws
+
+Go to the official HashiCorp release archive:https://releases.hashicorp.com/terraform-mcp-server/1.3.0/   
+Download the Windows 64-bit archive:terraform-mcp-server_1.3.0_windows_amd64.zip
+copy to C:\Tools
+Point your MCP config (.gemini/mcp_config.json or .agents/mcp_config.json) directly to the extracted binary:
+
+{
+  "mcpServers": {
+    "terraform": {
+      "command": "C:/Tools/terraform-mcp-server.exe"
+    }
+  }
+}
+
+======== Prompt for create terraform backend ===============
+Start the project context:
+Read Epic E-1 Foundation and Remote State from docs/jira-baclog.md. Implement all 5 stories - PetclinicPlatfrom1 
+through PetclinicPlatform5. For each story, read the acceptance criteria and the Technical Spec references in 
+docs/technical-sec.md. Start with PetclinicPlatform1 directory structure, then PentclinicPlatform2 bootstrap script. then Petclinic Platform3 and PetclinicPlatform4 backends, then PetclinicPlatform5 providers and versions.
+
+====
+
+Read Epic E-1 Foundation and Remote State from docs/jira-baclog.md. Implement first storie - PetclinicPlatfrom1. 
+For  story, read the acceptance criteria and the Technical Spec references in 
+docs/technical-sec.md. Implement PetclinicPlatform1 directory structure.
+
+Read Epic E-1 Foundation and Remote State from docs/jira-baclog.md. Implement the rest 4 stories - PetclinicPlatfrom2 
+through PetclinicPlatform5. For each story, read the acceptance criteria and the Technical Spec references in 
+docs/technical-sec.md. continue with PentclinicPlatform2 bootstrap script. then Petclinic Platform3 and PetclinicPlatform4 backends, then PetclinicPlatform5 providers and versions.
+
+===section 3 VPC === Prompt:
+Read following stories from docs/jira-baclog.md:
+- PETPLAT-6: Create VPC module — VPC, subnets, IGW
+- PETPLAT-8: Create baseline security groups
+- PETPLAT-9: Wire VPC module into dev environment
+- PETPLAT-10: Wire VPC module into prod environment
+
+Read technical spec at docs/technical-sec.md, specially:
+- VPC Network Design section
+- Security Groups section
+- Terraform modules section
+
+Build everthing these stories require. Follow acceptance criteria exactly.
+After you done. Run terraform validate on both dev and prod.
+
+The use the terraform-reviewer agent to review the module and the security-auditor agent for security and best practise.
+
+Fix any issues the reviewers find and validate again.
+==== 
+(  #command to get stories title. from git bash
+   cd /c/Project/AIdevops/petclinic-platform/docs
+   grep "### PETPLAT-" jira-backlog.md|sed '1,$ s/###/ - /g'
+ )
+
+===Section 4: build EKS cluster Prompt:
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-12: Create EKS module — cluster and IAM roles
+ -  PETPLAT-13: Add managed node group to EKS module
+ -  PETPLAT-14: Create kubectl access configuration
+ -  PETPLAT-15: Wire EKS module into dev environment
+ -  PETPLAT-16: Deploy and verify dev EKS cluster
+ -  PETPLAT-17: Wire EKS module into prod environment
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - EKS Cluster section
+ - IRSA Roles section
+
+Build everything these stories require. Follow acceptance criteria exactly.
+After you done. Run terraform validate on both dev and prod.
+
+The use the terraform-reviewer agent to review the module and the security-auditor agent for security and best practise.
+
+Fix any issues the reviewers find and validate again.
+
+========================
+Section 5 ECR Prompt:
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-18: Create ECR module
+ -  PETPLAT-19: Add lifecycle policy and tag immutability configuration
+ -  PETPLAT-20: Wire ECR module into dev environment and deploy
+ -  PETPLAT-21: Create ECR login helper script
+ -  PETPLAT-85: Build and push Docker images to ECR (initial)
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - ECR Container Registry section
+ - Docker Build section
+ - Terraform Modules section ( ECR module )
+Build everything these stories require. Follow acceptance criteria exactly.
+After you done. Run terraform validate on both dev and prod.
+
+The build-push script must docker buildx with --platform linux/arm64 for Gravition nodes. Do not rely on Maven's buildDocker profile for image creation - use Maven to build the Jars, Then docker buildx to build ARM64 images.
+
+The use the terraform-reviewer agent to review the module and the security-auditor agent for security and best practise.
+
+Fix any issues the reviewers find and validate again.
+
+============================
+Secion 6 RDS Prompt
+
+Read the following stories from docs/jira-baclog.md:
+
+ -  PETPLAT-22: Create RDS module
+ -  PETPLAT-23: Create database credentials in Secrets Manager
+ -  PETPLAT-24: Create database initialization strategy
+ -  PETPLAT-25: Wire RDS module into dev environment
+ -  PETPLAT-26: Deploy and verify dev RDS
+ -  PETPLAT-27: Wire RDS module into prod environment
+
+Read the technical spec at docs/technical-spec.md, specifically:
+
+- RDS Database Section
+- Secrets Management Section
+- Security Groups Section ( RDS Security group )
+- Terraform Modules Section ( RDS Module )
+
+Build everything these stories require. Follow acceptance criteria exactly.
+After you done. Run terraform validate on both dev and prod.
+
+Then use the terraform-reviewer agent to review the module and the security-auditor agent for security and best practise.
+
+Fix any issues the reviewers find and validate again.
+
+========
+Secotion 7 DNS ingress
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-28: Create DNS module — Route 53 hosted zone
+ -  PETPLAT-29: Install AWS Load Balancer Controller on EKS
+ -  PETPLAT-30: Create Ingress manifest for API Gateway
+ -  PETPLAT-31: Create DNS record pointing to ALB
+ -  PETPLAT-32: Wire DNS module into dev environment
+
+Read the technical spec at docs/technical-spec.md, specifically:
+
+ - DNS and ingress Section
+ - Security Group Section ( ALB Security Group )
+ - IRSA Role Section ( LB Controller Role )
+ - Terraform Modules Section ( DNS Module )
+
+Build everything these stories require. Follow acceptance criteria exactly.
+This section generate both Terraform resource and Kubernetes resource - Make sure you generate both
+
+The AWS Load Balancer Controller should be installed via Helm Chart ( aws-load-balancer-cotroller from eks.amazonaws.com/charts). Generate ashell script at scripts/install-lb-controller.sh that handles the CRDs, Helm repo add, and helm install with the correct service account and IRSA role ARN. Make sure the script is executable.
+
+After you done. Run terraform validate on both dev and prod.
+
+Then use the terraform-reviewer agent to review the module for security and best practise.
+Then user the k8s-validator agent to validate the Kubernetes Manifests against project standards.
+
+Fix any issues the reviewers find and validate again.
+
+=======================================
+Section 8: Secret Manager
+
+Read the following stories from docs/jira-baclog.md:
+
+ -  PETPLAT-33: Create Secrets Manager Terraform resources (non-RDS secrets)
+ -  PETPLAT-34: Install External Secrets Operator on EKS
+ -  PETPLAT-35: Create ExternalSecret for RDS credentials
+ -  PETPLAT-36: Create ExternalSecret for OpenAI API key
+ -  PETPLAT-37: Create IRSA role for External Secrets Operator
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - Secret Management Section
+ - IRSA Role Section ( ESO Role )
+ - Terraform Module Section ( Secret Module )
+
+Build everything these stories require. Follow acceptance criteria exactly.
+Dont create optional secrets resource.
+
+The OpenAI API key value should be sensitive Terraform variable - never hardcode
+
+After you done. Run terraform validate on both dev and prod.
+
+Then use the terraform-reviewer agent to review the module for security and best practise.
+Then user the k8s-validator agent to validate the Kubernetes Manifests against project standards.
+
+Fix any issues the reviewers find and validate again.
+
+=============
+Section 9 k8s manifest
+
+Read the following stories from docs/jira-baclog.md:
+Base manifests ( Epic E-8 )
+ -  PETPLAT-38: Create K8s namespaces manifest
+ -  PETPLAT-39: Create Config Server K8s manifests
+ -  PETPLAT-40: Create Discovery Server K8s manifests
+ -  PETPLAT-41: Create domain services K8s manifests (customers, visits, vets)
+ -  PETPLAT-42: Create GenAI Service K8s manifests
+ -  PETPLAT-43: Create API Gateway K8s manifests
+ -  PETPLAT-44: Create Admin Server K8s manifests
+
+Environment overlyas (Epic E-9 )
+ -  PETPLAT-45: Create dev overlay patches
+ -  PETPLAT-46: Create prod overlay patches
+ -  PETPLAT-47: Add Horizontal Pod Autoscaler for prod
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - Kubernetes Manifests Section ( namespaces, labels, probes, resources, env vars, init containers, security context )
+ - Application Service section ( ports, profiles, startup order )
+ - Kubernetes overly section ( dev and prod settings )
+
+Build everything these stories require. Follow acceptance criteria exactly.
+
+Use init containers with busybox:1.36 to enforce startup order - wget loops pulling health endpoints
+
+All deployments must include a startupProbe, readinessProbe, and livenessProbe on /actuator/health endpoints. The startupProbe allows Spring Boot time to initialize before liveness kills the pod.
+
+All deployments must include the full secruityContext from the spec ( runAsNonRoot, runAsUser, fsGroup, seccompProfile RuntimeDefault, drop ALL capabilities ).
+
+All deployments must include imagePullPolicy: Always.
+
+After you done. Run kubectl apply --dry-run=client on all manifest to validate
+
+Then user the k8s-validator agent to validate the Kubernetes Manifests against project standards.
+
+Fix any issues the reviewers find and validate again.
+
+==============================
+Section 9 Helm chart
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-107: Create generic Helm chart for Petclinic services
+ -  PETPLAT-108: Create per-service Helm values files
+ -  PETPLAT-109: Create per-environment Helm values files
+ -  PETPLAT-110: Test Helm template rendering and validate output
+ -  PETPLAT-111: Document Helm chart usage and conventions
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - Helm Chart Section ( chart structure, values hierarchy, per-service values, deploy command )
+
+Read the existing k8s/base/ and k8s/overlays/ - use them as the source of truth for ports, env vars, probes, resources, init containers,
+security context, replica counts, HPA targets, and PDB settings. The renderd Helm output must produce equivalent Kubernetes resources.
+
+Build the generic Helm chart at helm/petclinic-service/ with templates for Deployment, Service, ConfigMap, ServiceAccount, HPA (conditional),
+and PDB (conditional).
+
+HPA and PDB templates must only render when enabled in values - not every service gets them.
+
+Prod replica counts, HPA targets, and PDB settings are per-service - match the existing overlays exactly, do not use blanker defaults.
+
+Secret reference in per-service values must use the exact secret names and keys from the existing k8s/base/
+manifests.
+
+Create per-service values files at helm-values/ for all 8 services.
+create dev.yaml and prod.yaml environment overrides.
+After you done. Run Helm lint and helm template for each service with both dev and prod values.
+Then run kubectl apply --dry-run=client on the rendered output
+Create a validation script at scripts/validate-helm.sh
+
+Then user the k8s-validator agent to review the rendered output.
+
+Fix any issues the reviewers find and validate again.
+
+=================================================
+Section 11: CI pipeline prompt 1:
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-52: Configure OIDC federation and GitHub Secrets
+ -  PETPLAT-50: Create update-image-tags workflow
+ -  PETPLAT-87: Implement image tag update mechanism for GitOps
+ -  PETPLAT-54: Implement rollback strategy
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - CI/CD Pipeline section (workflow triggers, OIDC trust policy, image tag mechanism )
+
+Read the existing Helm values files at helm-values/ - the image.tag field in each service file
+is what the update-image-tags workflow will modify.
+
+Create the OIDC federation Terraform resources in terraform/modules/github-oidc - The IAM OIDC provider and the Github
+Action IAM role with ECR push permission
+
+Create the update-image-tags workflow at .github/workflows/update-image-tags.yml
+
+Enforcement rules:
+ - Run `git -C ../spring-petclinic-microservices remote get-url origin` to get the app REPO remote URL. Extract the Github
+username from it. Use that username in the OIDC trust policy subject - do not hardcode a placeholder.
+ - The OIDC trust policy MUST restrict token.actions.githubusercontent.com:sub to the application repo fork and main
+branch - repo:{derived-username}/spring-petclinic-microservices:ref:refs/heads/main. Not the platform repo. Not *. The
+build workflow runs in the app repo context, so the trust poicy must reference the app repo.
+ - The Action Must be sts:AssumeRoleWithWebIdentity - not sts.AssumeRole.
+ - The IAM role Must have ECR-only permissions - ecr:GetAuthorizationToken, ecr:BatchCheckLayerAvailabilty,
+ecr:PutImage, and layer upload actions. No ecr:*, no *,
+ - The update-image-tags workflow MUST be triggered by repository_dispatch event type app-image-built - not
+workflow_run.
+ - The update-image-tags workflow MUST use yq to update image.tag in helm-values/{service}.yaml for all 8 services
+using the SHA passed in the repository_dispatch payload.
+ - The update-image-tags workflow MUST commit and push the updated helm-values files to the platform repo.
+
+*************CI Prompt 2:
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-49: Create build and push pipeline
+ -  PETPLAT-105: Add CI vulnerability scanning gate
+ -  PETPLAT-53: Create reusable pipeline templates
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - CI/CD Pipeline section (build steps, ARM64 cross-compilation, Trivy thresholds)
+
+The application repo fork is at ../spring-petclinic-microservices/ - it sits next to this repo in the same parent
+folder.
+
+Create the build-push workflow at ../spring-petclinic-microservices/.github/workflows/build-push.yml
+Extract reusable steps into ../spring-petclinic-microservices/.github/workflows/reusable/ if appropriate.
+
+Enforcement rules:
+ - The build-push workflow MUST trigger on push to main - on: push: branches: [main].
+ - spring-petclinic-customers-service/** spring-petclinic-vets-service/** and so on for all 8 services, only service with changes get build
+ - The build job MUST use a matrix strategy driven by build filter output - only matrix entries where the service
+changed set to tru are included.
+ - The build MUST produce linux/arm64 images using Docker Buildx and QEMU - the --platform linux/arm64 flag is required.
+ - The workflow MUST authenticate to  AWS using OIDC - aws-actions/configure-aws-credentials with role-to-assume. No hardcoded access keys.
+ - Trivy MUST scan every image BEFORE push to ECR - the scan gates the push. If CRITICAL vulnerabilities are found, the pipeline must fail.
+ - Image tags MUST use the 7-character commit SHA - github.sha[:7] - not latest, not a version number.
+ - After all changed services are pushed, the workflow MUST fire a repository_dispatch event to the platform repo using the PLATFORM_REPO_TOKEN secret. Event type: app-image-built. Payload must include the SHA and the list of services that were built - not all 8. only the ones that changed.
+ - The PLATFORM_REPO_TOKEN secret is a GitHub PAT with write access to the platform repo - students create this manually before running the pipeline
+
+===============================================
+Section 12 GitOps and ArgoCD prompt:
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-112: Install ArgoCD on EKS cluster
+ -  PETPLAT-113: Create ArgoCD Application CRDs for dev environment
+ -  PETPLAT-114: Create ArgoCD Application CRDs for prod environment
+ -  PETPLAT-115: Configure ArgoCD RBAC and access
+ -  PETPLAT-116: Test GitOps loop end-to-end
+ 
+Read the technical spec at docs/technical-spec.md, specifically:
+ - GitOps with ArgoCD Section ( Application CRD structure, sync policies, RBAC )
+
+Read the existing Helm chart at helm/petclinic-service/ and the value files at helm-values/ - use them to determind the correct path and valueFiles
+for each Application CRD.
+
+Run `git remote get-url origin` to get the platform repo remote URL. Use that URL as the repoURL in all Application CRDs. Do not hardcode a URL or use a placeholder.
+
+For the ArgoCD installation manifest, download the latest stable install.yaml using:
+   curl -sL https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml -o k8s/argocd/install/install.yaml
+Save it exactly as downloaded. Do NOT modify or regenerate its contents - the file contains namespace: argocd on every resource and must be preserved exactly as-is. Do not add comments, do not rewrite the file.
+
+Create the ArgoCD installation manifests at k8s/argocd/install:
+ - namespace.yaml - creates the argocd namespace
+ - install.yaml - full ArgoCD installation at pinned version ( downloaded above )
+
+Create dev Application CRDs at k8s/argocd/application/dev/ - one per service ( config-server, discovery-server, api-gateway, customers-service,
+visits-service, vets-service, genai-service, admin-server). Each Application must follow "Application CRD Template" section in technical spec at docs/technical-spec.md.
+
+Create prod Application CRDs at k8s/argocd/applications/prod - same 8 services, same structure but:
+  - NO syncPolicy.automated block at all - prod is manual sync only
+
+Create the RBAC ConfigMap at k8s/argocd/argocd-rbac-cm.yaml - admin role (full access to all apps and settings) and developer role ( view all apps,
+sync dev environment only. no prod sync )
+
+After you done.  run kubectl apply --dry-run=client on all generated manifests to validate YAML structure.
+
+
+=============================
+Section 13 Obserbility
+
+Read the following stories from docs/jira-baclog.md:
+ -  PETPLAT-55: Deploy Prometheus on EKS
+ -  PETPLAT-56: Deploy Grafana on EKS
+ -  PETPLAT-57: Create per-service Grafana dashboards
+ -  PETPLAT-58: Create alerting rules
+ -  PETPLAT-59: Deploy Loki and FluentBit for centralized logging
+ -  PETPLAT-60: Deploy Zipkin for distributed tracing
+ -  PETPLAT-103: Deploy Alertmanager with notification channels
+
+Read the technical spec at docs/technical-spec.md, specifically:
+ - Observability section ( Prometheus, Grafana, Loki, FluentBit, Zipkin, Alertmanager, alert rules )
+
+Build the Kubernetes manifests at k8s/base/observability/ with:
+ - promethus. YAML: Deployment. Service, ConfigMap (scrape config for 5 application services only - see
+   enforcement rule below),
+PersistentVolumeClaim
+  - Grafana. YAML: Deployment, Service, ConfigMaps ( Prometheus datasource + Loki datasource +
+    dashboard provisioning )
+  - loki. YAML: Deployment, Service, ConfigMaps, PVC
+  - fluentbit. YAML: DaemonSet, ConfigMap (input/filter/output pointing to http://loki.monitoring.3100),
+    ServiceAccount
+  - Alertmanager. YAML: Deployment, Service, ConfigMap ( routing config, at least One Receiver )
+  - zipkin. YAML: Deployment, Service in tracing namespace
+  - alerting-rules. YAML: PrometheusRule CRDs ( all 5 metric alert rules ) + Loki alert rules ( error spike, OOM)
+
+Enforcement rules:
+  - Prometheus scrape config MUST target exactly these 5 service: api-gateway, customers-service, visits-service,
+    vets-service, genai-service. These are the only services with micrometer-registry-promethues in their pom.xml.
+    DO NOT add config-server discovery-server, or admin-server - they do not have the Prometheus dependency and 
+    will return 404. Each target must scrape /actuator/Prometheus on the correct port. Scrape interval: 15s.
+  
+  - Grafana MUST have two datasources auto-configured in a provisioning ConfigMap - Prometheus at http://prometheus:9090
+    and Loki at http://loki:3100. Each datasource MUST have a explicit uid field - uid: Prometheus and uid: loki.
+    Without pinned UIDs, Grafana auto-generates random UIDs that do not mach what the dashboard JSON expects, and
+    every panel shows No Data.
+  
+  - Every dashboard panel target MUST include 'refID": "A" (increment to "B" "c" for multiple targets in the same 
+    panel) and "datasource": {"type": "Prometheus", "uid": "Prometheus"}. Grafana 10+ requires both fields -
+    missing either cause "Failed to upgrade legacy queries" on every dashboard
+
+  - FluentBit output MUST point to http://loki.monitoring:3100 - not CloudWatch, not stdout. No ServiceAccount 
+    annotation for IRSA is needed - Loki is in-cluster.
+   
+  - Alertmanager MUST be connected to Prometheus via the alertmanager_config in the Prometheus ConfigMap. Without 
+    this connection, Prometheus alert rules fire but no notification is sent.
+  - Zipkin MUST deploy to the tracing namespace - not monitoring. The application services send traces to 
+    http://zipin.tracing:9411 . Wrong namespace means no traces arrive.
+  - The 5 application service ConfigMaps (api-gateway, customers-service, visits-service, vets-service, genai-service)
+    MUST include two racing env vars:
+    MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin.tracing:9411/api/v2/spans and MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0,
+    only 10% of requests generate traces - invisible in a demo.
+
+   - All 5 PrometheusRule alert conditions must match exactly what is in the technical spec - including the PromQL 
+     expressions. the for durations, and the severity labels.
+
+   Install the PrometheusRule CRD before running dry-run - kubectl needs the type registered to validate the alerting-rules.
+   YAML PrometheusRule resrouce, een in dry-run mode:
+
+    kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml
+   
+    Then run kubectl apply --dry-run=client on all K8S manifests.
+
+====================================================================
+Section 14 :   Karpenter and autoscaling
+
+Read the following stories from docs/jira-baclog.md:
+   
+    - PETPLAT-73: Install Karpenter on EKS ( IAM role, SQS, EventBridge rules, Instance profile)
+    - PETPLAT-75: Create CloudWatch budget alerts ( $100/env, 50%/80%/100% thresholds, email )
+
+Read the technical spec at docs/technical-spec.md, specifically:
+    - Karpenter Node Autoscaling section ( IAM permissions, SQS queue, EventBridge rules, instance profile)
+    - Scaling and Cost section ( budget alert thresholds, email notification variable )
+    - IRSA Roles section ( petclinic-(env)-arpenter-role )
+    - Module: karpenter section (terraform/modules/karpenter/ inputs and outputs)
+
+Build the following:
+
+1. terraform/modules/karpenter/
+   - main.tf: IAM role for Karpenter controller ( IRSA with OIDC trust policy ), IAM policy with 
+   EC2/EKS/IAM/SQS/princing permissions, IAM instance profile for Karpenter-launched nodes, SQS 
+   interruption queue ( 20-minutes visibility timeout), EventBridge rules for 4 events: spot interruption
+   rebalance recommendation, instance state change, scheduled change
+
+
+
+
+
+
+
+==========
+
+git bash tst:
+
+aws sts get-caller-identity \
+
+Check kubectl client version:
+kubectl version --client
+
+configu kubectl on client
+aws eks update-kubeconfig --name petclinic-dev --region us-east-1 
+
+
+#create RDS without EKS
+terraform plan -target="module.rds" -out="plan.out"
+  cd terraform/environments/dev
+    terraform apply "plan.out"
+=============================
+Destroy cost part:
+
+# destroy EKS only:
+ terraform destroy -target=module.eks
+#desctroy RDS
+terraform destroy -target=module.rds
+
+terraform destroy -target=module.eks -target=module.rds
+( 31 to destroy )
+
+# destroy  alb ingress:
+ kubectl delete -k k8s/base/ingress/ -n petclinic-dev
+
+
+# disable 2 variables in dev/terraform.tfvars
+ #alb_dns_name = "k8s-petclini-apigatew-687e5c23e0-1936415557.us-east-1.elb.amazonaws.com"
+ #alb_zone_id = "Z35SXDOTRQ7X7K"
+
+terraform -chdir=terraform/environments/dev output acm_certificate_arn
+ terraform -chdir=terraform/environments/dev output alb_sg_id
+
+ kubectl apply -k k8s/base/ingress/ -n petclinic-dev
+
+Get ALB hostname
+$ kubectl  get ingress api-gateway-ingress  -n petclinic-dev -o jsonpath={.status.loadBalancer.ingress[0].hostname}
+k8s-petclini-apigatew-687e5c23e0-1936415557.us-east-1.elb.amazonaws.com
+
+hosted zone: Z35SXDOTRQ7X7K
+
+=================================
+Rebuild cost resource:
+cd ./terraform/environment/dev
+terraform apply -target=module.eks -target=module.rds
+
+# update k8s client access
+aws eks update-kubeconfig --name petclinic-dev --region us-east-1 
+
+( course 46.     12:40
+
+cd /c/project/AIdevops/petclinic-platform/scripts
+./install-lb-controller.sh dev
+# get alb_sg_id
+terraform -chdir=terraform/environments/dev output alb_sg_id
+sg-0e6085aa37bc7fc38
+# get certificate_arn
+$ terraform -chdir=terraform/environments/dev output certificate_arn
+"arn:aws:acm:us-east-1:037547369073:certificate/e8450c42-a6cf-41b4-932a-2917671021e2"
+
+#update k8s/ingress/ingress.yaml make sure added to annotations. 
+    alb_sg_id   certificate_arn  which get from above update. ( if not desctory before, the values are same )
+
+ kubectl create namespace petclinic-dev
+ /* kubectl apply -k k8s/base/ingress/ -n petclinic-dev  #this command missing override, try below command  
+ kubectl apply -k ./k8s/overlays/dev -l "app.kubernetes.io/name in ( aws-load-balancer-controller, api-gateway )"
+  # some issue, replaced by below file */
+
+ kubectl apply -f ./tmp/ingress.yaml   
+
+ 
+
+# wait until alb active
+# Get ALB DNS name  *******************************
+$ kubectl  get ingress api-gateway-ingress  -n petclinic-dev -o jsonpath={.status.loadBalancer.ingress[0].hostname}
+k8s-petclini-apigatew-687e5c23e0-1962952570.us-east-1.elb.amazonaws.com
+# Get ALB "Host Zone" value from console ( no change )
+Z35SXDOTRQ7X7K
+# update above 2 value to dev/terraform.tfvars
+cd /c/project/AIdevops/petclinic-platform/terraform/environments/dev
+terraform apply -target=module.dns  ( may need run plan first )
+
+ipconfig /flushdns  ( on local windows cmd )
+=============================
+# secret section:
+#ADD ESO repo
+c
+ helm repo update
+
+# install ESO CRD
+./scripts/install-external-secrets.sh dev
+
+/* if the step 4 clustersecretStore failed, ignore it. The next step will apply to specific namespace
+*/
+
+
+
+# Create clusterSecret store (This is extra step manually which included namespace)
+  kubectl apply -f ./tmp/cluster-secret-store.yaml
+    ( note: cluster-secret-store is under default namespace )
+
+# apply externalsecrets
+  
+ kubectl apply -k ./k8s/overlays/dev -l "app.kubernetes.io/name in ( rds-credentials, openai-api-key)"
+
+### verify
+$ kubectl get pods -n external-secrets
+  // kubectl get clustersecretstore
+
+ kubectl get externalsecret -n petclinic-dev
+
+# check the value match AWS secret manager
+ kubectl get secret rds-credentials -n petclinic-dev -o jsonpath='{.data.username}'| base64 -d
+
+====================
+application manifest: ( The implementation replace by helm )
+
+change image: tag v1.0.0
+k8s/base/customer-service/configmap.yaml
+  update SPRING_DATASOURCE_URL:  with 'rds_jdbc_url' output 
+# Replace tag and URL in  ./k8s/overlays/dev/kustomization.yaml
+
+/*
+   find k8s/base -name "deplooyment.yaml" -exec sed -i.bak "s#:sha-placehoder#:$IMAGE_TAG#g" {} +
+   find k8s/base -name "configmap.yaml" -exec sed -i.bak "s/REPLACE_WITH_RDS_ENDPOINT/$REPLACE_WITH_rds_endpoint/G" {} +
+*/
+
+ kubectl apply -k ./k8s/overlays/dev -l app.kubernetes.io/name=config-server
+ kubectl apply -k ./k8s/overlays/dev -l app.kubernetes.io/name=discovery-server
+ kubectl apply -k ./k8s/overlays/dev -l app.kubernetes.io/name=vets-service
+  ...
+
+## Test internal
+ kubectl port-forward svc/config-server 8888:8888 -n petclinic-dev &
+ curl http://localhost:8888/actuator/health 
+
+ kubectl port-forward svc/discovery-server 8761:8761 -n petclinic-dev &
+
+ curl http://localhost:8761/actuator/health 
+ 
+ check http://localhost:8761 from browser
+
+=====================================================
+Helm verify: ( Implementation Replace by ArgroCD )
+
+cd /c/project/AIdevops/petclinic-platform
+helm template customers-service helm/petclinic-service/ -f helm-values/customers-service.yaml -f helm-values/dev.yaml
+
+
+Install:
+helm upgrade --install config-server helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/config-server.yaml  -f helm-values/dev.yaml
+(
+Check rollout status:
+  kubectl rollout status deployment/config-server -n petclinic-dev
+
+Port-forward to test locally:
+  kubectl port-forward svc/config-server 8888:8888 -n petclinic-dev
+
+helm history config-server -n petclinic-dev
+)
+
+helm upgrade --install discovery-server helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/discovery-server.yaml  -f helm-values/dev.yaml
+( verify: kubectl port-forward svc/discovery-server 8761:8761 -n petclinic-dev &
+  http://localhost:8761 )
+
+helm upgrade --install api-gateway helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/api-gateway.yaml  -f helm-values/dev.yaml
+
+helm upgrade --install customers-service helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/customers-service.yaml  -f helm-values/dev.yaml
+
+helm upgrade --install vets-service helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/vets-service.yaml  -f helm-values/dev.yaml
+
+helm upgrade --install visits-service helm/petclinic-service/ \
+-n petclinic-dev -f helm-values/visits-service.yaml  -f helm-values/dev.yaml
+
+
+
+=======================
+CI 
+
+- Set up GitHub finegrain token manual:
+  finegrain token
+    choose repo:  petclinic-platform
+     permission:
+             content:   read&write
+- under repo spring-petclinic-microservices setting
+    setup secret and varaibles
+
+
+github action: 2 secrets and 3 varialbes manual add to github  spring-petclinic-microservices repo
+
+GITHUB_ROLE_ARN:   get github_action_role_arn from terraform output
+
+Term: Reusable 
+
+"Composite Action"
+
+============================
+Install ArgoCD ( note the application need cleanup )
+
+ kubectl apply -f ./k8s/argocd/install/namespace.yaml
+ kubectl apply --server-side -n argocd -f ./k8s/argocd/install/install.yaml
+
+# get argocd admin password
+ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+   
+  oxztzbJKca4znGIM
+# apply RBAC permission
+ kubectl apply -f ./k8s/argocd/argocd-rbac-cm.yaml
+
+kubectl port-forward svc/argocd-server -n argocd 8443:443 &
+
+#Access to web console:
+ http://localhost:8443
+
+kubectl apply -f k8s/argocd/applications/dev/config-server.yaml
+kubectl apply -f k8s/argocd/applications/dev/discovery-server.yaml
+kubectl apply -f k8s/argocd/applications/dev/api-gateway.yaml
+kubectl apply -f k8s/argocd/applications/dev/vets-service.yaml
+kubectl apply -f k8s/argocd/applications/dev/customers-service.yaml
+kubectl apply -f k8s/argocd/applications/dev/visits-service.yaml
+
+====================================
+Oberbility
+
+ kubectl create namespace monitoring
+ kubectl create namespace tracing
+
+kubectl apply -f /c/project/AIdevops/petclinic-platform/k8s/base/observability/grafana.yaml -n monitoring
+kubectl apply -f ./k8s/base/observability/prometheus.yaml -n monitoring
+
+kubectl apply -f ./k8s/base/observability/loki.yaml -n monitoring
+kubectl apply -f ./k8s/base/observability/fluentbit.yaml -n monitoring
+kubectl apply -f ./k8s/base/observability/alertmanager.yaml -n monitoring
+
+kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml
+
+kubectl apply -f ./k8s/base/observability/zipkin.yaml -n tracing
+kubectl apply -f ./k8s/base/observability/alerting-rules.yaml -n monitoring
+
+
+Verify:
+
+kubectl port-forward svc/prometheus 9090:9090 -n monitoring &
+
+http://localhost:9090/targets
+
+kubectl port-forward svc/grafana 3000:3000 -n monitoring &
+
+Grafana:  admin/admin ( default ), now petclinic
+http://localhost:3000
+
+kubectl port-forward svc/zipkin 9411:9411 -n tracing &
+
+kubectl port-forward svc/alertmanager 9093:9093 -n monitoring &
+
+
+
+===============================
+Increase max pod for nodes:
+kubectl set env daemonset aws-node -n kube-system ENABLE_PREFIX_DELEGATION=true
+kubectl set env daemonset aws-node -n kube-system WARM_PREFIX_TARGET=1
+    
+
+
+
